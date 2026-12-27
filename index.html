@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101317">
+<meta name="description" content="See how copies on your computer are going, and get a message when they finish.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>CtoCopy</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/192.png">
+<style>
+@font-face { font-family: Plex; font-weight: 400; src: url(fonts/sans-400.woff2) format("woff2"); }
+@font-face { font-family: Plex; font-weight: 600; src: url(fonts/sans-600.woff2) format("woff2"); }
+@font-face { font-family: "Plex Mono"; font-weight: 500; src: url(fonts/mono-500.woff2) format("woff2"); }
+@font-face { font-family: "Plex Arabic"; font-weight: 400; src: url(fonts/arabic-400.woff2) format("woff2"); unicode-range: U+600-6FF, U+750-77F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Plex Arabic"; font-weight: 600; src: url(fonts/arabic-600.woff2) format("woff2"); unicode-range: U+600-6FF, U+750-77F, U+FB50-FDFF, U+FE70-FEFF; }
+:root { color-scheme: dark; --back: #101317; --raise: #1b1f26; --line: #2b3038; --ink: #e6e9ed; --ink-2: #a3acb8; --ink-3: #87919e; --fill: #f0a530; --on-fill: #191204; --ok: #63c794; --warn: #f3c065; --bad: #ff928a; --mono: "Plex Mono", "Plex Arabic", monospace; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--back); color: var(--ink); font: 1rem/1.45 Plex, "Plex Arabic", system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+main { max-width: 34rem; margin: 0 auto; min-height: 100vh; min-height: 100dvh; padding: calc(env(safe-area-inset-top) + 1rem) 1.35rem calc(env(safe-area-inset-bottom) + 1.6rem); display: flex; flex-direction: column; gap: 1.6rem; }
+header { display: flex; align-items: center; gap: .6rem; } header img { width: 1.7rem; height: 1.7rem; border-radius: .35rem; } header b { font-size: 1.15rem; } header button { margin-inline-start: auto; }
+h1 { font-size: 1.6rem; line-height: 1.25; letter-spacing: -.01em; margin: 0; } html[lang="ar"] * { letter-spacing: 0 !important; }
+h2 { font-size: .95rem; font-weight: 400; color: var(--ink-2); margin: 0 0 .35rem; }
+p { margin: 0; } h1 + .dim { margin-top: .5rem; } .card h1 + .dim { margin-top: -.5rem; } .dim { color: var(--ink-2); }
+.num { font: 500 4.6rem/1 var(--mono); letter-spacing: -.07em; } .num + span { font-size: 1.6rem; color: var(--ink-2); margin-inline-start: .45rem; }
+.big { display: flex; align-items: baseline; direction: ltr; } html[lang="ar"] .big { justify-content: flex-end; }
+.meter { height: .4rem; border-radius: .2rem; background: var(--line); overflow: hidden; } .meter i { display: block; height: 100%; background: var(--fill); }
+.job { display: grid; gap: .95rem; } .job + .job { border-top: 1px solid var(--line); padding-top: 1.5rem; }
+.graph { position: relative; height: 8.5rem; direction: ltr; } .graph svg { width: 100%; height: 100%; display: block; } .graph small { position: absolute; top: .25rem; right: 0; font: 500 .78rem/1 var(--mono); color: var(--ink-3); }
+dl { margin: 0; } dl div, .log > div { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 0; border-top: 1px solid var(--line); } dt { color: var(--ink-2); } dd { margin: 0; font: 500 .98rem/1.5 var(--mono); text-align: end; }
+.log > div > div { min-width: 0; overflow-wrap: anywhere; } .log time { font: 500 .85rem/1.7 var(--mono); color: var(--ink-3); white-space: nowrap; } .log small { display: block; color: var(--ink-2); font-size: .9rem; }
+.bad { color: var(--bad); } .warn { color: var(--warn); } .ok { color: var(--ok); }
+button { font: inherit; color: inherit; background: none; border: 1px solid #3d454f; border-radius: .45rem; padding: .7rem 1.1rem; min-height: 2.9rem; cursor: pointer; }
+button.main { background: var(--fill); border-color: var(--fill); color: var(--on-fill); font-weight: 600; font-size: 1.08rem; width: 100%; min-height: 3.4rem; }
+button.plain { border: 0; padding: .3rem 0; min-height: 0; color: var(--ink-2); } button:disabled { opacity: .55; } :focus-visible { outline: 2px solid var(--fill); outline-offset: 2px; }
+.card { display: grid; gap: 1rem; } textarea { width: 100%; font: 500 .8rem/1.4 var(--mono); background: var(--raise); color: var(--ink); border: 1px solid var(--line); border-radius: .45rem; padding: .7rem; height: 6.5rem; resize: none; direction: ltr; }
+footer { margin-top: auto; display: grid; gap: .7rem; color: var(--ink-2); font-size: .92rem; } .pc { display: flex; justify-content: space-between; gap: 1rem; align-items: center; border-top: 1px solid var(--line); padding-top: .7rem; }
+ol { margin: 0; padding-inline-start: 1.3rem; display: grid; gap: .5rem; } li::marker { color: var(--ink-3); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<noscript>CtoCopy needs JavaScript.</noscript>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
